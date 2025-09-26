@@ -1,0 +1,44 @@
+from PIL import Image
+
+def encrypt_image(input_path, output_path, key=50):
+    img = Image.open(input_path)
+    pixels = list(img.getdata())
+    
+    # Modify pixel values
+    modified_pixels = [
+        tuple((value + key) % 256 for value in pixel)
+        for pixel in pixels
+    ]
+    
+    # Swap adjacent pixels
+    for i in range(0, len(modified_pixels) - 1, 2):
+        modified_pixels[i], modified_pixels[i+1] = modified_pixels[i+1], modified_pixels[i]
+    
+    encrypted_img = Image.new(img.mode, img.size)
+    encrypted_img.putdata(modified_pixels)
+    encrypted_img.save(output_path)
+    print(f"Image encrypted and saved as {output_path}")
+
+def decrypt_image(input_path, output_path, key=50):
+    img = Image.open(input_path)
+    pixels = list(img.getdata())
+
+    # Reverse the swapping
+    for i in range(0, len(pixels) - 1, 2):
+        pixels[i], pixels[i+1] = pixels[i+1], pixels[i]
+    
+    # Reverse the pixel value modification
+    decrypted_pixels = [
+        tuple((value - key) % 256 for value in pixel)
+        for pixel in pixels
+    ]
+    
+    decrypted_img = Image.new(img.mode, img.size)
+    decrypted_img.putdata(decrypted_pixels)
+    decrypted_img.save(output_path)
+    print(f"Image decrypted and saved as {output_path}")
+
+# Usage Example
+if __name__ == "__main__":
+    encrypt_image("original.png", "encrypted.png", key=50)
+    decrypt_image("encrypted.png", "decrypted.png", key=50)
